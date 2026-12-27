@@ -4,7 +4,7 @@
 # https://www.lua.org/ftp/. The trees are extracted by tools/fetch-lua-sources.cmake
 # (or tools/fetch-lua-sources.ps1 on Windows), verified by
 # tools/verify-lua-sources.ps1, and are never edited: all per-version
-# differences live in src/rt_shim.c and the generated lua_<tag>_rename.h.
+# differences live in src/rt_shim.cpp and the generated lua_<tag>_rename.h.
 #
 #   dir        path under external/lua/
 #   api_level  LUA_VERSION_NUM from src/lua.h (501 = 5.1, 505 = 5.5)

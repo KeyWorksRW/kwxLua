@@ -11,7 +11,7 @@
     The digests are the contract.  A download whose hash does not match is discarded and
     reported as a failure: it is never extracted, and no substitute version or mirror is
     used.  There is no upstream suite for 5.2.4 or 5.3.6, so the closest released suites
-    (5.2.2 and 5.3.4) stand in; tools/run-lua-tests.ps1 records that mapping.
+    (5.2.2 and 5.3.4) stand in.
 
     Re-running is cheap: a suite already extracted is detected by its all.lua and skipped
     (use -Force to re-extract).

@@ -18,10 +18,9 @@
 ]]
 
 -- The host installs the `ffi` module in `package.preload` before any user chunk
--- runs: crates/kwx-ffi on the five upstream releases, LuaJIT's own luaopen_ffi on
--- the LuaJIT backend.  Reading it from `package.loaded`/`package.preload` rather
--- than through the module search path is what keeps a stray `ffi.lua` on disk
--- from shadowing the real module.
+-- runs: LuaJIT's own luaopen_ffi.  Reading it from
+-- `package.loaded`/`package.preload` rather than through the module search path is
+-- what keeps a stray `ffi.lua` on disk from shadowing the real module.
 local ffi = package.loaded["ffi"]
 if ffi == nil then
     local loader = package.preload["ffi"]
@@ -33,10 +32,10 @@ if ffi == nil then
 end
 
 -- Ships no upstream release: `bit`, `loadstring`, `setfenv`/`getfenv` and the
--- `unpack` aliases.  `crates/kwxlua/build.rs` embeds this module for the Rust
--- host; the LuaJIT host's bytecode build (cmake/compile_lua_bytecode.cmake)
--- lists only wx, wx.events, wx.app and wx.debug_agent, so there the require
--- fails — which is correct, because LuaJIT's VM already has all four.
+-- `unpack` aliases.  The LuaJIT host's bytecode build
+-- (cmake/compile_lua_bytecode.cmake) lists only wx, wx.events, wx.app and
+-- wx.debug_agent, so there the require fails — which is correct, because
+-- LuaJIT's VM already has all four.
 local compat_ok, compat_error = pcall(require, "wx.compat")
 if not compat_ok and bit == nil then
     error("wx: could not load wx.compat: " .. tostring(compat_error), 0)

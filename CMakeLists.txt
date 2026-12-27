@@ -83,12 +83,12 @@ add_subdirectory(external)
 
 # ###################### Vendored upstream Lua 5.1-5.5 #######################
 # cmake/lua_upstream.cmake builds the selected upstream releases with every
-# global symbol renamed to <tag>_<sym>, plus one compilation of src/rt_shim.c
+# global symbol renamed to <tag>_<sym>, plus one compilation of src/rt_shim.cpp
 # per release exposing the version-neutral kwxlua_rt_* surface.  Everything is
 # static: one executable, no Lua DLL.
 set(KWXLUA_LUA_UPSTREAM_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/external/lua")
 set(KWXLUA_RT_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src")
-set(KWXLUA_RT_SHIM_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/rt_shim.c")
+set(KWXLUA_RT_SHIM_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/rt_shim.cpp")
 include(cmake/lua_upstream.cmake)
 
 # Translate KWXLUA_LUA_IMPL into the list of version tags to build.  An empty
@@ -319,7 +319,7 @@ endif()
 
 # The upstream ABIs are additional content of the same executable, never a
 # replacement for the LuaJIT entry point yet: src/main.cpp still hosts the CLI
-# and is only replaced in Phase 4.  Adding the renamed upstream objects cannot
+# and links only the LuaJIT state.  Adding the renamed upstream objects cannot
 # collide with LuaJIT, whose lua_* exports are unrenamed and untouched here.
 # WHOLE_ARCHIVE keeps every ABI's kwxlua_rt_* entries in the image so
 # kwxlua_rt_all[] is fully populated even though src/main.cpp does not call it.

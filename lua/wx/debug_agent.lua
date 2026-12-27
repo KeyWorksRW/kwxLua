@@ -24,7 +24,7 @@
 ]]
 
 -- The host installs `ffi` in `package.preload` before this module loads
--- (crates/kwx-ffi on the five upstream releases, luaopen_ffi on LuaJIT).  Taking
+-- (LuaJIT's luaopen_ffi).  Taking
 -- it from there, rather than through `package.path`, keeps this file free of the
 -- literal that Phase 9 removed from lua/wx/.
 local ffi = package.loaded["ffi"]
