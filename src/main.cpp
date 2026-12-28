@@ -17,13 +17,13 @@
 
 #include "kwxapp_host.h"
 
-extern "C"
-{
-#include "lauxlib.h"
-#include "lua.h"
-#include "luajit.h"
-#include "lualib.h"
-}
+#include "rt_luajit.h"
+#include "rt_table.h"
+#include "version_select.h"
+
+// LuaJIT's constants, used where the uniform runtime table has no equivalent.
+static constexpr int KWXLUA_OK = 0;
+static constexpr int KWXLUA_MULTRET = -1;
 
 // Command line state
 static struct
@@ -59,44 +59,44 @@ static void print_usage(const char *progname)
 
 static void print_version()
 {
-  std::printf("%s\n", LUAJIT_VERSION);
-  std::printf("%s\n", LUAJIT_COPYRIGHT);
+  std::printf("%s\n", kwxlua_luajit_version());
+  std::printf("%s\n", kwxlua_luajit_copyright());
 }
 
-static int report_error(lua_State *L, int status)
+static int report_error(const struct kwxlua_rt *rt, struct lua_State *L, int status)
 {
-  if (status != LUA_OK)
+  if (status != KWXLUA_OK)
   {
-    const char *msg = lua_tostring(L, -1);
+    const char *msg = rt->tostring(L, -1);
     std::fprintf(stderr, "Error: %s\n", msg ? msg : "(unknown error)");
-    lua_pop(L, 1);
+    rt->settop(L, 0);
   }
   return status;
 }
 
-static int run_chunk(lua_State *L, const char *chunk, const char *name)
+static int run_chunk(const struct kwxlua_rt *rt, struct lua_State *L, const char *chunk, const char *name)
 {
-  int status = luaL_loadbuffer(L, chunk, std::strlen(chunk), name);
-  if (status == LUA_OK)
+  int status = rt->loadbuffer(L, chunk, std::strlen(chunk), name);
+  if (status == KWXLUA_OK)
   {
-    status = lua_pcall(L, 0, LUA_MULTRET, 0);
+    status = rt->pcall(L, 0, KWXLUA_MULTRET, 0);
   }
-  return report_error(L, status);
+  return report_error(rt, L, status);
 }
 
-static int run_file(lua_State *L, const char *filename)
+static int run_file(const struct kwxlua_rt *rt, struct lua_State *L, const char *filename)
 {
-  int status = luaL_loadfile(L, filename);
-  if (status == LUA_OK)
+  int status = rt->loadfile(L, filename);
+  if (status == KWXLUA_OK)
   {
-    status = lua_pcall(L, 0, LUA_MULTRET, 0);
+    status = rt->pcall(L, 0, KWXLUA_MULTRET, 0);
   }
-  return report_error(L, status);
+  return report_error(rt, L, status);
 }
 
 // Set up Lua package path to find wx module
 // Adds paths relative to the executable and current working directory
-static void setup_lua_paths(lua_State *L)
+static void setup_lua_paths(const struct kwxlua_rt *rt, struct lua_State *L)
 {
   // Get executable directory
   std::filesystem::path exe_path;
@@ -139,15 +139,15 @@ static void setup_lua_paths(lua_State *L)
   lua_path += "./wx/?.lua;";
 
   // Append to existing package.path
-  lua_getglobal(L, "package");
-  lua_getfield(L, -1, "path");
-  const char *old_path = lua_tostring(L, -1);
-  lua_pop(L, 1);
+  rt->getglobal(L, "package");
+  rt->getfield(L, -1, "path");
+  const char *old_path = rt->tostring(L, -1);
+  rt->settop(L, -2);
 
   std::string full_path = lua_path + (old_path ? old_path : "");
-  lua_pushstring(L, full_path.c_str());
-  lua_setfield(L, -2, "path");
-  lua_pop(L, 1);
+  rt->pushstring(L, full_path.c_str());
+  rt->setfield(L, -2, "path");
+  rt->settop(L, 0);
 }
 
 // Parse command line arguments (before wxWidgets init)
@@ -268,6 +268,15 @@ int main(int argc, char *argv[])
     return EXIT_SUCCESS;
   }
 
+  // Choose the backend before wxWidgets starts: LuaJIT runs whatever it can
+  // compile, and a script that needs newer syntax switches to the lowest
+  // compiled-in upstream release that compiles it.
+  kwxlua_source lua_source = {};
+  lua_source.filename = g_cmdline.script_file;
+  lua_source.chunk = g_cmdline.execute_chunk;
+  lua_source.chunk_name = "=(command line)";
+  const struct kwxlua_rt *rt = kwxlua_select_backend(lua_source);
+
   // Initialize wxWidgets via kwxApp C interface
   if (!kwxApp_Initialize(argc, argv))
   {
@@ -279,7 +288,7 @@ int main(int argc, char *argv[])
   kwxApp_InitAllImageHandlers();
 
   // Create Lua state
-  lua_State *L = luaL_newstate();
+  struct lua_State *L = rt->open();
   if (!L)
   {
     std::fprintf(stderr, "Error: Failed to create Lua state\n");
@@ -287,8 +296,8 @@ int main(int argc, char *argv[])
     return EXIT_FAILURE;
   }
 
-  luaL_openlibs(L);
-  setup_lua_paths(L);
+  rt->openlibs(L);
+  setup_lua_paths(rt, L);
 
   // Start debug agent if --debug flag was provided.
   // Must be loaded BEFORE require("wx") so hooks see all code.
@@ -298,18 +307,18 @@ int main(int argc, char *argv[])
         "local agent = require('wx.debug_agent')\n"
         "agent.start(" +
         std::to_string(g_cmdline.debug_port) + ")\n";
-    int dbg_status = luaL_loadbuffer(L, debug_chunk.c_str(),
-                                     debug_chunk.size(), "=debug_init");
-    if (dbg_status == LUA_OK)
+    int dbg_status = rt->loadbuffer(L, debug_chunk.c_str(),
+                                    debug_chunk.size(), "=debug_init");
+    if (dbg_status == KWXLUA_OK)
     {
-      dbg_status = lua_pcall(L, 0, 0, 0);
+      dbg_status = rt->pcall(L, 0, 0, 0);
     }
-    if (dbg_status != LUA_OK)
+    if (dbg_status != KWXLUA_OK)
     {
-      const char *msg = lua_tostring(L, -1);
+      const char *msg = rt->tostring(L, -1);
       std::fprintf(stderr, "Warning: Debug agent failed to start: %s\n",
                    msg ? msg : "(unknown error)");
-      lua_pop(L, 1);
+      rt->settop(L, 0);
       // Continue without debugger -- don't abort the script
     }
   }
@@ -317,34 +326,34 @@ int main(int argc, char *argv[])
   // Set up arg table for Lua scripts
   if (g_cmdline.script_file && g_cmdline.script_arg_index > 0)
   {
-    lua_createtable(L, g_cmdline.argc - g_cmdline.script_arg_index,
+    rt->createtable(L, g_cmdline.argc - g_cmdline.script_arg_index,
                     g_cmdline.script_arg_index);
     for (int i = 0; i < g_cmdline.argc; ++i)
     {
-      lua_pushstring(L, g_cmdline.argv[i]);
-      lua_rawseti(L, -2, i - g_cmdline.script_arg_index);
+      rt->pushstring(L, g_cmdline.argv[i]);
+      rt->rawseti(L, -2, i - g_cmdline.script_arg_index);
     }
-    lua_setglobal(L, "arg");
+    rt->setglobal(L, "arg");
   }
 
-  int status = LUA_OK;
+  int status = KWXLUA_OK;
 
   // Execute -e chunk if provided
   if (g_cmdline.execute_chunk)
   {
-    status = run_chunk(L, g_cmdline.execute_chunk, "=(command line)");
+    status = run_chunk(rt, L, g_cmdline.execute_chunk, "=(command line)");
   }
 
   // Run script file if provided
-  if (status == LUA_OK && g_cmdline.script_file)
+  if (status == KWXLUA_OK && g_cmdline.script_file)
   {
-    status = run_file(L, g_cmdline.script_file);
+    status = run_file(rt, L, g_cmdline.script_file);
   }
 
-  int result = (status != LUA_OK) ? EXIT_FAILURE : EXIT_SUCCESS;
+  int result = (status != KWXLUA_OK) ? EXIT_FAILURE : EXIT_SUCCESS;
 
   // Run the event loop only if the script created windows
-  if (status == LUA_OK && kwxApp_GetTopWindow() != nullptr)
+  if (status == KWXLUA_OK && kwxApp_GetTopWindow() != nullptr)
   {
     result = kwxApp_MainLoop();
   }
@@ -360,44 +369,44 @@ int main(int argc, char *argv[])
   // Step 1: stop debug agent if it was started
   if (g_cmdline.debug_port > 0)
   {
-    lua_getglobal(L, "require");
-    lua_pushstring(L, "wx.debug_agent");
-    if (lua_pcall(L, 1, 1, 0) == LUA_OK && lua_istable(L, -1))
+    rt->getglobal(L, "require");
+    rt->pushstring(L, "wx.debug_agent");
+    if (rt->pcall(L, 1, 1, 0) == KWXLUA_OK && rt->istable(L, -1))
     {
-      lua_getfield(L, -1, "stop");
-      if (lua_isfunction(L, -1))
+      rt->getfield(L, -1, "stop");
+      if (rt->isfunction(L, -1))
       {
-        lua_pcall(L, 0, 0, 0);
+        rt->pcall(L, 0, 0, 0);
       }
       else
       {
-        lua_pop(L, 1);
+        rt->settop(L, -2);
       }
     }
-    lua_settop(L, 0);
+    rt->settop(L, 0);
   }
 
   // Step 2: disconnect all Lua event handlers
-  lua_getglobal(L, "require");
-  lua_pushstring(L, "wx.events");
-  if (lua_pcall(L, 1, 1, 0) == LUA_OK && lua_istable(L, -1))
+  rt->getglobal(L, "require");
+  rt->pushstring(L, "wx.events");
+  if (rt->pcall(L, 1, 1, 0) == KWXLUA_OK && rt->istable(L, -1))
   {
-    lua_getfield(L, -1, "shutdown");
-    if (lua_isfunction(L, -1))
+    rt->getfield(L, -1, "shutdown");
+    if (rt->isfunction(L, -1))
     {
-      lua_pcall(L, 0, 0, 0);
+      rt->pcall(L, 0, 0, 0);
     }
     else
     {
-      lua_pop(L, 1);
+      rt->settop(L, -2);
     }
   }
-  lua_settop(L, 0);
+  rt->settop(L, 0);
 
   // Step 3: destroy wxWidgets state (windows, event tables, etc.)
   kwxApp_Shutdown();
 
   // Step 4: close Lua state (frees FFI callback slots)
-  lua_close(L);
+  rt->close(L);
   return result;
 }

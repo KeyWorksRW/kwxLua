@@ -196,7 +196,15 @@ message(STATUS "wxWidgets build: ${WX_BUILD_DIR}")
 # ###################### wxLuaJit Executable #######################
 set(KWXLUA_SOURCES
     src/main.cpp
+    src/rt_luajit.cpp
+    src/version_select.cpp
 )
+
+# The version selector only tries the upstream ABIs when some were compiled in.
+if(KWXLUA_IMPL_TAGS)
+    set_source_files_properties(src/version_select.cpp PROPERTIES
+        COMPILE_DEFINITIONS KWXLUA_HAS_UPSTREAM=1)
+endif()
 
 # Add Windows resource file for manifest and version info
 if(WIN32)
@@ -317,12 +325,10 @@ if(WIN32 AND KWXFFI_USE_PREBUILT)
     )
 endif()
 
-# The upstream ABIs are additional content of the same executable, never a
-# replacement for the LuaJIT entry point yet: src/main.cpp still hosts the CLI
-# and links only the LuaJIT state.  Adding the renamed upstream objects cannot
-# collide with LuaJIT, whose lua_* exports are unrenamed and untouched here.
-# WHOLE_ARCHIVE keeps every ABI's kwxlua_rt_* entries in the image so
-# kwxlua_rt_all[] is fully populated even though src/main.cpp does not call it.
+# The upstream ABIs are additional backends of the same executable: the version
+# selector probes LuaJIT first and falls back to the lowest upstream release that
+# compiles a script LuaJIT rejects.  WHOLE_ARCHIVE keeps every ABI's kwxlua_rt_*
+# entries in the image so kwxlua_rt_all[] is fully populated.
 if(KWXLUA_IMPL_TAGS)
     target_link_libraries(kwxlua PRIVATE
         $<LINK_LIBRARY:WHOLE_ARCHIVE,kwxlua_rt_static>

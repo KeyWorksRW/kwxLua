@@ -26,11 +26,11 @@ selects which upstream releases are *also* compiled in, and every choice still y
 |---|---|---|
 | `luajit` | none — LuaJIT only | JIT; Lua 5.1 plus LuaJIT extensions; native `ffi` |
 | `5.1` … `5.5` | exactly one (`external/lua/lua-5.x/`) | interpreter only; upstream C compiled unmodified |
-| `all` **(default)** | all five (5.1.5, 5.2.4, 5.3.6, 5.4.9, 5.5.1) | as above; compiled and linked in, not yet selected at run time |
+| `all` **(default)** | all five (5.1.5, 5.2.4, 5.3.6, 5.4.9, 5.5.1) | as above, selected automatically when LuaJIT cannot compile the script |
 
-`src/main.cpp` is the single CLI: it runs scripts on the LuaJIT state. The upstream
-ABIs are compiled and linked in but not yet reachable from a script — the version
-selector that drives them is not part of this tree (see "Status of the portable path").
+`src/main.cpp` is the single CLI. It runs every script on the LuaJIT state when LuaJIT
+can compile it, and switches to the lowest compiled-in upstream release that can when
+LuaJIT reports a syntax error (`src/version_select.cpp`).
 
 ### Five Lua ABIs in one executable
 
@@ -55,10 +55,13 @@ Measured in `.private/luaport/feasibility.md` (D1):
 
 ### Automatic version selection
 
-The detector that chooses one ABI from a script's content (precompiled chunk header,
-minimum/maximum lexer floor and parse probes) is **not present**: it lived in the
-removed Rust host. What remains is the `kwxlua_rt_all[]` table the shim builds; nothing
-in `src/main.cpp` selects from it yet.
+LuaJIT is the default backend and runs as much code as it can compile, including most
+code written for 5.2–5.5. `kwxlua_select_backend()` (`src/version_select.cpp`) probes
+the script (or `-e` chunk) by compiling it in a throwaway state — nothing is executed.
+If LuaJIT reports a syntax error, each upstream release in `kwxlua_rt_all[]` is tried
+oldest first, and the first one that compiles the source runs it. A failure that is
+not a syntax error (for example a missing file) stays on LuaJIT so its normal error
+report is printed.
 
 ## The `ffi` module
 
@@ -158,8 +161,9 @@ must publish the generated typed stubs as the `kwx_stubs` Lua table that
 `wx_capi/kwxffi_gen.lua` requires. Until it exists every upstream ABI stops in
 `require("wx")` and no sample reaches its main loop (`.private/luaport/deltas.md`
 entry 1; `.private/luaport/conformance.md`). The LuaJIT column is unchanged and still
-runs. The version detector, the portable `ffi` layer and its tests were removed with
-the Rust host.
+runs. The `kwx_stubs` bridge is still the one thing that stops a wx script from
+running on those releases; the portable `ffi` layer and its tests went with the Rust
+host, while version selection is now done in C++ (`src/version_select.cpp`).
 
 ## Security posture
 
