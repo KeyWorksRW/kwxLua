@@ -1,6 +1,6 @@
 @echo off
 setlocal
-rem Compile-check the kwxLuaJIT probe lane. probe.wxui generates probe_mainframe.lua
+rem Compile-check the kwxLua probe lane. probe.wxui generates probe_mainframe.lua
 rem and probe_dlg.lua into tests\quick_probe\gen\; probe_main.lua is hand-written.
 rem Probe output never goes to tests\quick.
 rem

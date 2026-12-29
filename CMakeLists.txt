@@ -12,12 +12,12 @@ set(PROJECT_VERSION_PATCH 0)
 set(PROJECT_VERSION_BUILD ${BUILD_NUM})
 set(PROJECT_VERSION_YEAR ${PROJECT_YEAR})
 
-# Even though the repository is called kwxLuaJIT, we want the executable to be just kwxlua to save typing.
+# Even though the repository is called kwxLua, we want the executable to be just kwxlua to save typing.
 project(kwxlua
     LANGUAGES C CXX
     VERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}.${PROJECT_VERSION_PATCH}.${PROJECT_VERSION_BUILD}
     DESCRIPTION "Lua scripting for wxWidgets: LuaJIT or upstream Lua 5.1-5.5 backends"
-    HOMEPAGE_URL "https://github.com/Randalphwa/wxLuaJit-dev"
+    HOMEPAGE_URL "https://github.com/KeyWorksRW/kwxLua"
 )
 
 # ###################### General Settings #######################
@@ -193,7 +193,7 @@ endif()
 message(STATUS "wxWidgets sources: ${WX_SRC_DIR}")
 message(STATUS "wxWidgets build: ${WX_BUILD_DIR}")
 
-# ###################### wxLuaJit Executable #######################
+# ###################### kwxLua Executable #######################
 set(KWXLUA_SOURCES
     src/main.cpp
     src/rt_luajit.cpp

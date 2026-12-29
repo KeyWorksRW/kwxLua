@@ -1,4 +1,4 @@
-// wxluajit.rc - Windows resource file for wxLuaJit
+// kwxlua.rc - Windows resource file for kwxLua
 
 #include "winres.h"
 
@@ -25,12 +25,12 @@ BEGIN
         BLOCK "040904B0"
         BEGIN
             VALUE "CompanyName", "KeyWorks Software"
-            VALUE "FileDescription", "kwxLuaJit - LuaJIT-based wxWidgets scripting"
+            VALUE "FileDescription", "kwxLua - LuaJIT-based wxWidgets scripting"
             VALUE "FileVersion", "0.1.0.0"
-            VALUE "InternalName", "wkxluajit"
+            VALUE "InternalName", "kwxlua"
             VALUE "LegalCopyright", "Copyright (C) 2026"
             VALUE "OriginalFilename", "kwxlua.exe"
-            VALUE "ProductName", "kwxLuaJit"
+            VALUE "ProductName", "kwxLua"
             VALUE "ProductVersion", "0.1.0.0"
         END
     END

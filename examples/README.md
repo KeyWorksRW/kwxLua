@@ -1,12 +1,12 @@
-# kwxLuaJit Examples
+# kwxLua Examples
 
-This directory contains example scripts demonstrating kwxLuaJit functionality.
+This directory contains example scripts demonstrating kwxLua functionality.
 
 ## Running Examples
 
 ```powershell
 # From the project root directory
-.\build\Debug\wxluajit.exe examples\hello.lua
+.\bin\Debug\kwxlua.exe examples\hello.lua
 ```
 
 ## Examples
@@ -27,15 +27,15 @@ This directory contains example scripts demonstrating kwxLuaJit functionality.
 local wx = require("wx")
 
 local app = wx.App()
-local frame = wx.Frame(nil, "kwxLuaJit Demo")
+local frame = wx.Frame(nil, "kwxLua Demo")
 local panel = wx.Panel(frame)
 local sizer = wx.BoxSizer(wx.VERTICAL)
 
-local label = wx.StaticText(panel, "Welcome to kwxLuaJit!")
+local label = wx.StaticText(panel, "Welcome to kwxLua!")
 local button = wx.Button(panel, "Click Me")
 
 button:Connect(wx.EVT_BUTTON, function()
-    wx.MessageBox("Hello from Lua!", "kwxLuaJit")
+    wx.MessageBox("Hello from Lua!", "kwxLua")
 end)
 
 sizer:Add(label, 0, wx.ALL, 10)

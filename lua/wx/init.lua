@@ -1,5 +1,5 @@
 --[[
-    lua/wx/init.lua — Main entry point for wxLuaJit
+    lua/wx/init.lua — Main entry point for kwxLua
 
     Thin wrapper over kwxgen-generated modules providing:
     - Named constants (via runtime kwxFFI constant functions)
@@ -473,7 +473,7 @@ end
 
 function wx.Frame(parent, title, x, y, w, h, style)
     local frame = wxFrame_gen.Create(
-        parent, wx.ID_ANY, title or "wxLuaJit",
+        parent, wx.ID_ANY, title or "kwxLua",
         x or -1, y or -1, w or 800, h or 600,
         style or wx.DEFAULT_FRAME_STYLE
     )

@@ -1,5 +1,5 @@
 --[[
-    lua/wx/debug_agent.lua — Debug hook agent for kwxLuaJit
+    lua/wx/debug_agent.lua — Debug hook agent for kwxLua
 
     TCP server that listens for a debug adapter connection and provides:
     - Breakpoint management (set, clear, hit detection)

@@ -1,11 +1,10 @@
-# kwxLuaJIT
+# kwxLua
 
 Lua language bindings for [wxWidgets](https://www.wxwidgets.org/) via [kwxFFI](https://github.com/KeyWorksRW/kwxFFI), enabling cross-platform GUI applications that render with native controls on Windows, macOS, and Linux.
 
-> **Repository name.** The project is no longer LuaJIT-only, so the repository is
-> scheduled to be renamed. `.private/luaport/rename.md` lists every path in the tree
-> that still embeds `kwxLuaJIT`. **Nothing has been renamed yet**, and the vendored
-> `external/luaJIT/` tree — including its `COPYRIGHT` — is unmodified.
+> **Repository name.** The repository is `kwxLua` (renamed from `kwxLuaJIT`) — the
+> project is no longer LuaJIT-only. The vendored `external/luaJIT/` tree — including
+> its `COPYRIGHT` — is unmodified.
 
 ## ⚠️ Warning: Not Production Ready
 
@@ -216,12 +215,12 @@ local wx = require("wx")
 local app = wx.App()
 
 -- Create main frame with standard system buttons
-local frame = wx.Frame(nil, "kwxLuaJIT Demo", -1, -1, 800, 600,
+local frame = wx.Frame(nil, "kwxLua Demo", -1, -1, 800, 600,
                        wx.DEFAULT_FRAME_STYLE)
 
 -- Status bar
 frame:CreateStatusBar()
-frame:SetStatusText("Welcome to kwxLuaJIT")
+frame:SetStatusText("Welcome to kwxLua")
 
 -- Panel holds all controls
 local panel = wx.Panel(frame)
@@ -229,12 +228,12 @@ local panel = wx.Panel(frame)
 -- Vertical sizer for layout
 local sizer = wx.BoxSizer(wx.VERTICAL)
 
-local label  = wx.StaticText(panel, "Welcome to kwxLuaJIT!")
+local label  = wx.StaticText(panel, "Welcome to kwxLua!")
 local button = wx.Button(panel, "Click Me")
 
 -- Connect button click event to a Lua function
 button:Connect(wx.EVT_BUTTON, function()
-    wx.MessageBox("Hello from Lua!", "kwxLuaJIT")
+    wx.MessageBox("Hello from Lua!", "kwxLua")
 end)
 
 -- Add controls to sizer

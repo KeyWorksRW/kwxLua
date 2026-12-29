@@ -1,7 +1,7 @@
 --[[
-    hello.lua - kwxLuaJit Hello World Demo
+    hello.lua - kwxLua Hello World Demo
 
-    This demo demonstrates the core features of kwxLuaJit:
+    This demo demonstrates the core features of kwxLua:
     - Application lifecycle
     - Window creation with standard frame style (min, max, close buttons)
     - Panel, sizer, and control layout
@@ -10,7 +10,7 @@
     - Status bar
 
     Usage:
-        wxluajit examples/hello.lua
+        kwxlua examples/hello.lua
 --]]
 
 local wx = require("wx")
@@ -19,12 +19,12 @@ local wx = require("wx")
 local app = wx.App()
 
 -- Create main frame with standard system buttons (minimize, maximize, close)
-local frame = wx.Frame(nil, "kwxLuaJit Demo", -1, -1, 800, 600,
+local frame = wx.Frame(nil, "kwxLua Demo", -1, -1, 800, 600,
                        wx.DEFAULT_FRAME_STYLE)
 
 -- Add a status bar
 frame:CreateStatusBar()
-frame:SetStatusText("Welcome to kwxLuaJit")
+frame:SetStatusText("Welcome to kwxLua")
 
 -- Create a panel to hold controls
 local panel = wx.Panel(frame)
@@ -33,14 +33,14 @@ local panel = wx.Panel(frame)
 local sizer = wx.BoxSizer(wx.VERTICAL)
 
 -- Create a label
-local label = wx.StaticText(panel, "Welcome to kwxLuaJit!")
+local label = wx.StaticText(panel, "Welcome to kwxLua!")
 
 -- Create a button
 local button = wx.Button(panel, "Click Me")
 
 -- Connect button click event to a Lua function
 button:Connect(wx.EVT_BUTTON, function()
-    wx.MessageBox("Hello from Lua!", "kwxLuaJit")
+    wx.MessageBox("Hello from Lua!", "kwxLua")
 end)
 
 -- Add controls to sizer with spacing

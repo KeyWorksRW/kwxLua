@@ -1,7 +1,7 @@
 @echo off
 setlocal
 
-rem Compile the kwxLuaJIT QuickPort app. LuaJIT is interpreted, so the build-only
+rem Compile the kwxLua QuickPort app. LuaJIT is interpreted, so the build-only
 rem path compiles the source to bytecode without running it -- nothing is launched
 rem here; the GUI drive belongs to tests\drive_quick.ps1 -Target port.
 rem Derived from build_quick.cmd: same interpreter, same compile-only gate.

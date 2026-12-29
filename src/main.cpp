@@ -1,4 +1,4 @@
-// wxLuaJit - LuaJIT-based wxWidgets scripting
+// kwxLua - LuaJIT-based wxWidgets scripting
 // Entry point using kwxApp pure C interface for wxWidgets lifecycle
 //
 // Uses kwxFFI's kwxApp interface (include/kwxapp_host.h) instead of
@@ -45,7 +45,7 @@ static struct
 static void print_usage(const char *progname)
 {
   std::fprintf(stderr,
-               "wxLuaJit - LuaJIT-based wxWidgets scripting\n"
+               "kwxLua - LuaJIT-based wxWidgets scripting\n"
                "Usage: %s [options] [script [args]]\n"
                "\n"
                "Options:\n"
@@ -284,7 +284,7 @@ int main(int argc, char *argv[])
     return EXIT_FAILURE;
   }
 
-  kwxApp_SetAppName("wxLuaJit");
+  kwxApp_SetAppName("kwxLua");
   kwxApp_InitAllImageHandlers();
 
   // Create Lua state

@@ -1,7 +1,7 @@
 --[[
-    demo.lua - kwxLuaJit Demo Application
+    demo.lua - kwxLua Demo Application
 
-    Demonstrates the core features of kwxLuaJit:
+    Demonstrates the core features of kwxLua:
     - Application lifecycle (kwxApp_*)
     - Frame with menu bar, status bar, and sizer layout
     - Panel, labels, text input, and button
@@ -46,13 +46,13 @@ local ID_PASTE = C_const("expwxID_PASTE", 5033)
 --------------------------------------------------------------------------------
 
 local app = wx.App()
-app:SetAppName("kwxLuaJit Demo")
+app:SetAppName("kwxLua Demo")
 
 --------------------------------------------------------------------------------
 -- Main Frame (480 x 320, centered)
 --------------------------------------------------------------------------------
 
-local frame = wx.Frame(nil, "kwxLuaJit Demo", -1, -1, 480, 320,
+local frame = wx.Frame(nil, "kwxLua Demo", -1, -1, 480, 320,
                        wx.DEFAULT_FRAME_STYLE)
 
 --------------------------------------------------------------------------------
@@ -147,7 +147,7 @@ end, wx.ID_EXIT)
 
 -- Help > About
 frame:Connect(wx.EVT_MENU, function()
-    wx.MessageBox("kwxLuaJit Demo\nLuaJIT bindings for wxWidgets via kwxFFI",
+    wx.MessageBox("kwxLua Demo\nLuaJIT bindings for wxWidgets via kwxFFI",
                   "About Demo",
                   wx.OK + wx.ICON_INFORMATION)
 end, wx.ID_ABOUT)
