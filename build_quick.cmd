@@ -1,7 +1,7 @@
 @echo off
 setlocal
 
-rem Check the kwxLuaJIT quick test app. LuaJIT is an interpreted language, so the
+rem Check the kwxLua quick test app. LuaJIT is an interpreted language, so the
 rem build-only path compiles each source file to bytecode (-bl) without running
 rem it. Nothing is launched here -- the GUI drive belongs to the verification
 rem phase.

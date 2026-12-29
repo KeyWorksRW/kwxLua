@@ -16,7 +16,7 @@
 # Usage:
 #   cmake -P tools/fetch-lua-sources.cmake
 #   cmake -DVERSION=5.1.5 -P tools/fetch-lua-sources.cmake
-#   cmake -DROOT=/path/to/kwxLuaJIT -P tools/fetch-lua-sources.cmake
+#   cmake -DROOT=/path/to/kwxLua -P tools/fetch-lua-sources.cmake
 
 cmake_minimum_required(VERSION 3.30)
 

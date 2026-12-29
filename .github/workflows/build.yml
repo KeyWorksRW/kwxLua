@@ -1,6 +1,6 @@
 name: Build
 
-# Builds kwxLuaJIT's interpreter plus the generated Lua bindings, then compiles
+# Builds kwxLua's interpreter plus the generated Lua bindings, then compiles
 # tests/quick_port to bytecode with the repository's own luajit.exe. No
 # wxUiEditor binary and no generated tree is required.
 #
@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: build-kwxluaJIT-${{ github.ref }}
+  group: build-kwxLua-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -32,10 +32,10 @@ jobs:
     env:
       CI: true
     steps:
-      - name: Checkout kwxLuaJIT
+      - name: Checkout kwxLua
         uses: actions/checkout@v7
         with:
-          path: kwxLuaJIT
+          path: kwxLua
 
       - name: Checkout kwxFFI (sibling sources, headers, kwxgen)
         uses: actions/checkout@v7
@@ -65,7 +65,7 @@ jobs:
 
       - name: Download prebuilt kwxFFI bundle (opt-in)
         if: ${{ inputs.use_prebuilt }}
-        working-directory: kwxLuaJIT
+        working-directory: kwxLua
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -80,7 +80,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "tar.exe extraction failed (exit $LASTEXITCODE)." }
 
       - name: Configure
-        working-directory: kwxLuaJIT
+        working-directory: kwxLua
         shell: pwsh
         env:
           KWXFFI_PREBUILT_BUNDLE: ${{ runner.temp }}/kwxffi-prebuilt/bundle
@@ -98,11 +98,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "cmake configure failed (exit $LASTEXITCODE)." }
 
       - name: Build library and bindings (Release)
-        working-directory: kwxLuaJIT
+        working-directory: kwxLua
         run: cmake --build build --config Release
 
       - name: Build tests/quick_port when present
-        working-directory: kwxLuaJIT
+        working-directory: kwxLua
         shell: bash
         run: |
           set -euo pipefail

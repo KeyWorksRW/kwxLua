@@ -4,13 +4,13 @@
 ** Every vendored Lua release (5.1.5 .. 5.5.1) exports the same C symbols, so
 ** at most one of them can be linked under its natural names.  Each release is
 ** therefore compiled with every global symbol renamed to <tag>_<sym> (see
-** cmake/lua_upstream.cmake), and src/rt_shim.c is compiled once per release to
+** cmake/lua_upstream.cmake), and src/rt_shim.cpp is compiled once per release to
 ** expose the entries below under <tag>_kwxlua_rt_<name>.
 **
-** Nothing outside src/rt_shim.c may branch on the Lua version: the signatures
+** Nothing outside src/rt_shim.cpp may branch on the Lua version: the signatures
 ** declared here are identical for all five ABIs, and every per-version
 ** difference is absorbed inside that one translation unit.  That is what lets
-** crates/lua-host dispatch on the version enum without a runtime handshake.
+** a host can dispatch on the version enum without a runtime handshake.
 */
 
 #ifndef KWXLUA_RT_SHIM_H
@@ -24,7 +24,7 @@ extern "C"
 #endif
 
 /* Bump when the layout of struct kwxlua_rt, or the meaning of any entry point,
-** changes.  crates/lua-host compares this against its own constant and refuses
+** changes.  a host compares this against its own constant and refuses
 ** to run against a mismatch. */
 #define KWXLUA_RT_ABI_VERSION 2
 
@@ -73,16 +73,16 @@ typedef const char *(*kwxlua_rt_abi_tag_fn)(void);
 ** prototype-scope rule) and every typedef below would be incompatible. */
 struct kwxlua_rt;
 
-/* The Rust half of a Lua-visible `ffi` function (see `kwx-ffi`).
+/* The host-provided half of a Lua-visible `ffi` function (see `kwx-ffi`).
 **
 ** Returns the number of Lua results left on the stack, or -1 to signal an
 ** error, in which case it has already pushed an error string.  The C caller
 ** turns -1 into lua_error *after this frame has returned*, so no longjmp ever
-** crosses a live Rust frame.  `op` selects the entry point. */
+** crosses a live host frame.  `op` selects the entry point. */
 typedef int (*kwxlua_rt_ffi_invoke_fn)(struct lua_State *state,
                                        const struct kwxlua_rt *rt, int op);
 
-/* Installs the Rust invoker and the table it should receive.  Both are kept in
+/* Installs the host invoker and the table it should receive.  Both are kept in
 ** this shim's statics, which are per-ABI because the whole file is compiled
 ** once per vendored release. */
 typedef void (*kwxlua_rt_ffi_set_invoker_fn)(kwxlua_rt_ffi_invoke_fn invoke,
@@ -110,7 +110,7 @@ typedef int (*kwxlua_rt_ffi_error_fn)(struct lua_State *state);
 ** in this repository returns a float type, so one result word is enough.
 **
 ** `callback_addr` returns the code address for (family, slot), or NULL when the
-** slot is out of range.  `set_callback_handler` installs the Rust routing
+** slot is out of range.  `set_callback_handler` installs the host routing
 ** function every trampoline calls; it receives the same words and returns the
 ** word the callback produced.
 */

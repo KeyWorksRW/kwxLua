@@ -23,10 +23,21 @@
 
 #include <string.h>
 
+/* The vendored upstream Lua headers carry no extern "C" guards of their own,
+** so in C++ they must be included inside one.  The rename header CMake
+** force-includes ahead of this file is pure #defines and needs no guard. */
+extern "C"
+{
 #include "lua.h"
 #include "lauxlib.h"
 #include "lualib.h"
+}
 
+/* Everything below is declared with C linkage in rt_shim.h and rt_table.h, so
+** the definitions here must use C linkage as well: without this block the
+** <tag>_kwxlua_rt_* names would be C++-mangled and the link would fail. */
+extern "C"
+{
 #ifndef KWXLUA_RT_TAG
 #error "kwxlua: KWXLUA_RT_TAG must be defined (see cmake/lua_upstream.cmake)"
 #endif
@@ -194,7 +205,7 @@ const char *KWXLUA_RT_FN(abi_tag)(void)
 }
 
 /* ==========================================================================
-** Phase 5: the surface crates/kwx-ffi drives.
+** Phase 5: the surface the `ffi` module drives.
 **
 ** Everything below is compiled once per vendored release, so the statics are
 ** per-ABI and never shared across versions.  LUA_VERSION_NUM (501..505) is the
@@ -202,7 +213,7 @@ const char *KWXLUA_RT_FN(abi_tag)(void)
 ** ========================================================================== */
 
 /* The struct entry for this ABI, defined at the bottom of this file.  Declared
-** here so the dispatcher can hand its address to Rust before the definition. */
+** here so the dispatcher can hand its address to the host before the definition. */
 extern const struct kwxlua_rt KWXLUA_RT_ENTRY;
 
 /* ---- callback trampolines ----------------------------------------------
@@ -213,9 +224,9 @@ extern const struct kwxlua_rt KWXLUA_RT_ENTRY;
 ** class, not the Lua closure, so one family serves every signature of that
 ** shape.  See rt_shim.h for the protocol.
 **
-** 64 slots per family.  A slot is acquired by kwx-ffi when a closure is cast and
+** 64 slots per family.  A slot is acquired when a closure is cast and
 ** released by DisconnectAll, so the cap is the number of *live* callbacks, not
-** the number ever created.  Phase 10's limits.rs owns raising it.
+** the number ever created.  The host owns raising it.
 */
 #define KWXLUA_TRAMPOLINE_SLOTS 64
 
@@ -370,12 +381,12 @@ static int KWXLUA_RT_FN(raise)(lua_State *state, const char *message)
     return lua_error(state);
 }
 
-/* ---- the Rust dispatcher -------------------------------------------------
+/* ---- the host dispatcher -------------------------------------------------
 **
 ** One C closure serves every Lua-visible `ffi` function: the `op` operand is an
-** upvalue.  The Rust invoker returns >= 0 for a result count or -1 to signal an
+** upvalue.  The host invoker returns >= 0 for a result count or -1 to signal an
 ** error it has already pushed as a string; lua_error then runs here, after the
-** Rust frame is gone.
+** host frame is gone.
 */
 static kwxlua_rt_ffi_invoke_fn g_ffi_invoke;
 static const struct kwxlua_rt *g_ffi_rt;
@@ -521,7 +532,7 @@ static void KWXLUA_RT_FN(rawgeti)(lua_State *state, int index, long long n)
 #if LUA_VERSION_NUM >= 503
     lua_rawgeti(state, index, (lua_Integer)n);
 #else
-    /* 5.1/5.2 take a plain int; kwx-ffi only addresses array slots. */
+    /* 5.1/5.2 take a plain int; callers only address array slots. */
     lua_rawgeti(state, index, (int)n);
 #endif
 }
@@ -647,3 +658,4 @@ const struct kwxlua_rt KWXLUA_RT_ENTRY =
     .next = KWXLUA_RT_FN(next),
     .remove = KWXLUA_RT_FN(remove)
 };
+}
